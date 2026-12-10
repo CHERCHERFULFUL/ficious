@@ -1,12 +1,1478 @@
-✦
-BIRTHDAY QUEST
-3 games · 1 legendary reveal
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Birthday Quest for D!</title>
+  <!-- Google Fonts: Fredoka for playful arcade headers & Plus Jakarta Sans for crisp UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0e17;
+      --bg-card: rgba(20, 26, 43, 0.85);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-pink: #ff3e8a;
+      --accent-cyan: #00e5ff;
+      --accent-gold: #ffd166;
+      --accent-purple: #9d4edd;
+      --accent-green: #06d6a0;
+      --danger: #ff4d6d;
+    }
 
-0 / 3 CLEARED
-✧ THE BIRTHDAY CHALLENGE
-Your birthday. Our little quest.
-Three mini games stand between you and a very important birthday message. They get trickier as you go. No shortcuts. Main-character skills only.
-LET'S PLAY ↗
-Best played with sound off and competitive energy on.
-MADE FOR A TOP-TIER HUMAN · TAP, CLICK OR PRESS ENTER
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(157, 78, 221, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(0, 229, 255, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(255, 62, 138, 0.08) 0%, transparent 60%);
+    }
+
+    /* Animated subtle starfield background */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* App Shell Layout */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 18px;
+      gap: 12px;
+    }
+
+    /* Top Header & Stepper */
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #fff 20%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    /* 3-Step Progress Bar */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(15, 20, 35, 0.8);
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step .step-num {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      margin-bottom: 1px;
+    }
+
+    .step.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(157, 78, 221, 0.25));
+      color: #fff;
+      border: 1px solid rgba(0, 229, 255, 0.5);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.2);
+    }
+
+    .step.completed {
+      background: rgba(6, 214, 160, 0.16);
+      color: var(--accent-green);
+      border: 1px solid rgba(6, 214, 160, 0.35);
+    }
+
+    .step.finale-active {
+      background: linear-gradient(135deg, rgba(255, 62, 138, 0.3), rgba(255, 209, 102, 0.3));
+      color: var(--accent-gold);
+      border: 1px solid rgba(255, 209, 102, 0.6);
+      box-shadow: 0 0 20px rgba(255, 62, 138, 0.35);
+    }
+
+    /* Main Stage Card */
+    .stage-card {
+      flex: 1;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Screen Transitions */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Typography & Badges */
+    .level-header {
+      text-align: center;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      margin-bottom: 6px;
+    }
+
+    .screen-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .screen-desc {
+      font-size: clamp(0.85rem, 2.5vw, 0.95rem);
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+
+    /* Arcade Buttons */
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-pink), #ff758f);
+      color: #fff;
+      box-shadow: 0 6px 0 #b51756, 0 12px 24px rgba(255, 62, 138, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #b51756, 0 6px 12px rgba(255, 62, 138, 0.3);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #00b4d8, var(--accent-cyan));
+      color: #05131f;
+      font-weight: 700;
+      box-shadow: 0 6px 0 #0077b6, 0 12px 24px rgba(0, 229, 255, 0.3);
+    }
+
+    .btn-cyan:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0077b6;
+    }
+
+    /* Intro Screen */
+    .intro-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      my: auto;
+      padding: 10px;
+    }
+
+    .gift-icon-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255, 62, 138, 0.2), rgba(255, 209, 102, 0.2));
+      border: 2px solid rgba(255, 209, 102, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      box-shadow: 0 12px 30px rgba(255, 62, 138, 0.25);
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .challenge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 380px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border-glass);
+      text-align: left;
+    }
+
+    .challenge-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .challenge-item span.num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.18);
+      color: var(--accent-cyan);
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ============================
+       GAME 1: ORBIT LOCK
+       ============================ */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    #orbitCanvas {
+      width: 100%;
+      height: 100%;
+      max-width: 340px;
+      max-height: 340px;
+      display: block;
+    }
+
+    .streak-dots {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .streak-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .streak-dot.filled {
+      background: var(--accent-green);
+      border-color: #fff;
+      box-shadow: 0 0 12px var(--accent-green);
+      transform: scale(1.2);
+    }
+
+    /* ============================
+       GAME 2: MEMORY MATRIX
+       ============================ */
+    .memory-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 340px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      margin: auto 0;
+    }
+
+    .mem-tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .mem-tile:active:not(.disabled) {
+      transform: scale(0.93);
+    }
+
+    .mem-tile.disabled {
+      cursor: default;
+    }
+
+    .mem-tile.lit {
+      background: var(--tile-color, var(--accent-cyan));
+      border-color: #fff;
+      box-shadow: 0 0 28px var(--tile-color, var(--accent-cyan));
+      transform: scale(1.03);
+    }
+
+    .mem-tile.error {
+      background: var(--danger) !important;
+      border-color: #fff !important;
+      box-shadow: 0 0 28px var(--danger) !important;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Overlay Banner inside game screens (Try Again / Level Clear) */
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 23, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+      z-index: 20;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .game-overlay.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .overlay-emoji {
+      font-size: 3rem;
+    }
+
+    .overlay-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .overlay-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 320px;
+    }
+
+    /* ============================
+       FINALE SCREEN
+       ============================ */
+    #screen-finale {
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, rgba(255, 62, 138, 0.22), transparent 70%);
+    }
+
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .finale-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      gap: 16px;
+      padding: 12px;
+    }
+
+    .cake-container {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .cake-container:hover {
+      transform: scale(1.07);
+    }
+
+    .birthday-headline {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.4rem, 8vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.08;
+      background: linear-gradient(135deg, #fff 10%, var(--accent-gold) 45%, var(--accent-pink) 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 20px rgba(255, 62, 138, 0.45));
+      animation: popScale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .birthday-sub {
+      font-size: clamp(0.95rem, 2.8vw, 1.12rem);
+      color: #e2e8f0;
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    /* Candle flame animation */
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+      50% { transform: scale(1.12, 0.92) rotate(3deg); opacity: 0.9; }
+    }
+
+    .flame {
+      transform-origin: 50% 90%;
+      animation: flicker 0.6s infinite alternate ease-in-out;
+    }
+
+    .flame.blown-out {
+      display: none;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-height: 640px) {
+      .app-container { padding: 8px 12px 12px; gap: 8px; }
+      .screen { padding: 12px 16px; }
+      .screen-title { font-size: 1.35rem; }
+      .memory-grid { max-width: 240px; gap: 8px; }
+      .btn { padding: 11px 22px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="app-container">
+    <!-- Top Bar & 4-Stage Progress -->
+    <header>
+      <div class="top-bar">
+        <div class="brand">
+          <span>✨</span>
+          <span>QUEST FOR D</span>
+        </div>
+        <button id="soundToggle" class="sound-btn" aria-label="Toggle Sound">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+      </div>
+
+      <nav class="stepper" aria-label="Quest Progress">
+        <div class="step active" id="step-1">
+          <span class="step-num">01</span>
+          <span>Orbit</span>
+        </div>
+        <div class="step" id="step-2">
+          <span class="step-num">02</span>
+          <span>Matrix</span>
+        </div>
+        <div class="step" id="step-3">
+          <span class="step-num">🎁</span>
+          <span>Finale</span>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-card">
+
+      <!-- ==================== INTRO SCREEN ==================== -->
+      <section class="screen active" id="screen-intro">
+        <div class="intro-hero">
+          <div class="gift-icon-wrap">🎁</div>
+          <div class="pill-badge">2-Stage Challenge</div>
+          <h1 class="screen-title">Unlock Your Birthday Surprise!</h1>
+          <p class="screen-desc">
+            Beat two tricky mini-games in a row to unlock the final celebration. Stay sharp—each level requires precision and memory!
+          </p>
+
+          <div class="challenge-list">
+            <div class="challenge-item">
+              <span class="num">1</span>
+              <span><strong>Orbit Lock:</strong> Hit 5 shrinking targets in a row.</span>
+            </div>
+            <div class="challenge-item">
+              <span class="num">2</span>
+              <span><strong>Memory Matrix:</strong> Repeat a 7-step light pattern.</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="startQuestBtn">
+          <span>Start Challenge</span>
+          <span>→</span>
+        </button>
+      </section>
+
+      <!-- ==================== MINI-GAME 1: ORBIT LOCK ==================== -->
+      <section class="screen" id="screen-game1">
+        <div class="level-header">
+          <div class="pill-badge">Level 1 of 2</div>
+          <h2 class="screen-title">Orbit Lock</h2>
+          <p class="screen-desc">Tap anywhere, click, or press <strong>Space</strong> when the glowing orb enters the cyan zone. 5 hits in a row to unlock!</p>
+        </div>
+
+        <div class="streak-dots" id="orbitStreakDots">
+          <div class="streak-dot"></div>
+          <div class="streak-dot"></div>
+          <div class="streak-dot"></div>
+          <div class="streak-dot"></div>
+          <div class="streak-dot"></div>
+        </div>
+
+        <div class="canvas-wrapper" id="orbitTapArea">
+          <canvas id="orbitCanvas"></canvas>
+        </div>
+
+        <button class="btn btn-cyan" id="orbitActionBtn" style="width: 100%; max-width: 280px;">
+          LOCK TARGET
+        </button>
+
+        <!-- Game 1 Overlay -->
+        <div class="game-overlay" id="overlay-game1">
+          <div class="overlay-emoji" id="g1-ov-emoji">💥</div>
+          <div class="overlay-title" id="g1-ov-title">Missed the Zone!</div>
+          <div class="overlay-sub" id="g1-ov-sub">So close! Timing speeds up and flips direction after each hit.</div>
+          <button class="btn btn-primary" id="g1-ov-btn">Try Again</button>
+        </div>
+      </section>
+
+      <!-- ==================== MINI-GAME 2: MEMORY MATRIX ==================== -->
+      <section class="screen" id="screen-game2">
+        <div class="level-header">
+          <div class="pill-badge">Level 2 of 2</div>
+          <h2 class="screen-title">Memory Matrix</h2>
+          <p class="screen-desc">Watch the sequence carefully and tap the tiles in exact order. Reach <strong>Round 7</strong> to unlock your surprise!</p>
+        </div>
+
+        <div class="memory-status-bar">
+          <span id="memRoundLabel">Round: 1 / 7</span>
+          <span id="memStateLabel" style="color: var(--accent-cyan);">Watch Pattern...</span>
+        </div>
+
+        <div class="memory-grid" id="memoryGrid">
+          <!-- 9 tiles generated via JS -->
+        </div>
+
+        <div style="height: 8px;"></div>
+
+        <!-- Game 2 Overlay -->
+        <div class="game-overlay" id="overlay-game2">
+          <div class="overlay-emoji" id="g2-ov-emoji">⚡</div>
+          <div class="overlay-title" id="g2-ov-title">Wrong Tile!</div>
+          <div class="overlay-sub" id="g2-ov-sub">The pattern moves faster as you climb. Focus and try again!</div>
+          <button class="btn btn-primary" id="g2-ov-btn">Try Again</button>
+        </div>
+      </section>
+
+      <!-- ==================== FINALE SCREEN ==================== -->
+      <section class="screen" id="screen-finale">
+        <canvas id="confettiCanvas"></canvas>
+        <div class="finale-content">
+          <div class="pill-badge" style="background: rgba(255, 209, 102, 0.2); color: var(--accent-gold); border-color: rgba(255, 209, 102, 0.5);">
+            🏆 Both Challenges Conquered!
+          </div>
+
+          <!-- Interactive Birthday Cake SVG -->
+          <div class="cake-container" id="cakeTrigger" title="Tap to make a wish or burst confetti!">
+            <svg viewBox="0 0 140 140" width="130" height="130">
+              <!-- Glow -->
+              <circle cx="70" cy="75" r="56" fill="rgba(255, 62, 138, 0.16)" />
+              <!-- Plate -->
+              <ellipse cx="70" cy="116" rx="54" ry="10" fill="#cbd5e1" />
+              <ellipse cx="70" cy="114" rx="50" ry="7" fill="#f8fafc" />
+              <!-- Bottom Cake Tier -->
+              <rect x="30" y="82" width="80" height="30" rx="8" fill="#ff3e8a" />
+              <path d="M30 90 Q40 98 50 90 T70 90 T90 90 T110 90 L110 84 Q110 80 102 80 L38 80 Q30 80 30 84 Z" fill="#ffd166" />
+              <!-- Top Cake Tier -->
+              <rect x="42" y="56" width="56" height="26" rx="7" fill="#9d4edd" />
+              <path d="M42 64 Q51 71 60 64 T78 64 T98 64 L98 58 Q98 54 91 54 L49 54 Q42 54 42 58 Z" fill="#00e5ff" />
+              <!-- Candle -->
+              <rect x="66" y="34" width="8" height="21" rx="3" fill="#fff" />
+              <line x1="66" y1="40" x2="74" y2="44" stroke="#ff3e8a" stroke-width="2.5" />
+              <line x1="66" y1="47" x2="74" y2="51" stroke="#ff3e8a" stroke-width="2.5" />
+              <!-- Wick -->
+              <line x1="70" y1="30" x2="70" y2="34" stroke="#334155" stroke-width="2" />
+              <!-- Flame -->
+              <g class="flame" id="candleFlame">
+                <path d="M70 12 C77 21 77 29 70 31 C63 29 63 21 70 12 Z" fill="#ff9f1c" />
+                <path d="M70 18 C74 23 74 28 70 29 C66 28 66 23 70 18 Z" fill="#fff3b0" />
+              </g>
+            </svg>
+          </div>
+
+          <h1 class="birthday-headline">Happy Birthday D!</h1>
+
+          <p class="birthday-sub" id="finaleSubtext">
+            You crushed both challenges! Wishing you an unforgettable year filled with big wins, good vibes, and endless reasons to celebrate.
+          </p>
+
+          <div class="finale-actions">
+            <button class="btn btn-primary" id="moreConfettiBtn">
+              🎉 Celebrate More!
+            </button>
+            <button class="btn btn-cyan" id="playAgainBtn">
+              ↺ Play Again
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * AUDIO ENGINE (Web Audio API Synthesizer - Zero external dependencies)
+     * ============================================================================
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'sine', duration = 0.18, volume = 0.18, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playHit(step = 0) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 1046.50];
+        this.playTone(scale[step % scale.length], 'triangle', 0.22, 0.22);
+      }
+
+      playError() {
+        this.playTone(175, 'sawtooth', 0.25, 0.2, 0);
+        this.playTone(130, 'sawtooth', 0.35, 0.2, 0.12);
+      }
+
+      playLevelClear() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.24, 0.2, i * 0.09));
+      }
+
+      playBirthdayFanfare() {
+        // Classic "Happy Birthday to You" melody notes
+        const melody = [
+          { f: 392.00, d: 0.22, t: 0.00 }, // Hap-
+          { f: 392.00, d: 0.22, t: 0.26 }, // py
+          { f: 440.00, d: 0.45, t: 0.52 }, // Birth-
+          { f: 392.00, d: 0.45, t: 1.02 }, // day
+          { f: 523.25, d: 0.45, t: 1.52 }, // to
+          { f: 493.88, d: 0.80, t: 2.02 }, // D!
+        ];
+        melody.forEach(m => this.playTone(m.f, 'triangle', m.d, 0.22, m.t));
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // Sound Toggle UI
+    const soundToggleBtn = document.getElementById('soundToggle');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+
+    soundToggleBtn.addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      soundIcon.textContent = sfx.muted ? '🔇' : '🔊';
+      soundLabel.textContent = sfx.muted ? 'Muted' : 'Sound On';
+      if (!sfx.muted) {
+        sfx.init();
+        sfx.playTone(660, 'sine', 0.12, 0.15);
+      }
+    });
+
+    /**
+     * ============================================================================
+     * NAVIGATION & SCREEN STATE MANAGER
+     * ============================================================================
+     */
+    const screens = {
+      intro: document.getElementById('screen-intro'),
+      game1: document.getElementById('screen-game1'),
+      game2: document.getElementById('screen-game2'),
+      finale: document.getElementById('screen-finale')
+    };
+
+    const steps = {
+      1: document.getElementById('step-1'),
+      2: document.getElementById('step-2'),
+      3: document.getElementById('step-3')
+    };
+
+    let currentStage = 'intro';
+
+    function showScreen(name) {
+      currentStage = name;
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+
+      // Update Stepper UI
+      Object.values(steps).forEach(st => {
+        st.classList.remove('active', 'completed', 'finale-active');
+      });
+
+      if (name === 'intro' || name === 'game1') {
+        steps[1].classList.add('active');
+      } else if (name === 'game2') {
+        steps[1].classList.add('completed');
+        steps[2].classList.add('active');
+      } else if (name === 'finale') {
+        steps[1].classList.add('completed');
+        steps[2].classList.add('completed');
+        steps[3].classList.add('finale-active');
+      }
+    }
+
+    document.getElementById('startQuestBtn').addEventListener('click', () => {
+      sfx.init();
+      sfx.playHit(0);
+      startGame1();
+    });
+
+    /**
+     * ============================================================================
+     * MINI-GAME 1: ORBIT LOCK (Precision Timing Ring)
+     * ============================================================================
+     */
+    const orbitCanvas = document.getElementById('orbitCanvas');
+    const orbitCtx = orbitCanvas.getContext('2d');
+    const orbitDots = document.querySelectorAll('#orbitStreakDots .streak-dot');
+    const overlayG1 = document.getElementById('overlay-game1');
+
+    const g1State = {
+      running: false,
+      streak: 0,
+      targetHits: 5,
+      angle: -Math.PI / 2,
+      speed: 2.35, // radians per second
+      direction: 1,
+      targetAngle: 0.6,
+      targetArc: 0.68, // radians width (~39 deg), shrinks each hit
+      pulse: 0,
+      lastTime: 0,
+      rafId: null
+    };
+
+    function resizeOrbitCanvas() {
+      const rect = orbitCanvas.parentElement.getBoundingClientRect();
+      const size = Math.min(rect.width, rect.height, 340);
+      const dpr = window.devicePixelRatio || 1;
+      orbitCanvas.width = size * dpr;
+      orbitCanvas.height = size * dpr;
+      orbitCanvas.style.width = `${size}px`;
+      orbitCanvas.style.height = `${size}px`;
+      orbitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updateStreakDots() {
+      orbitDots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < g1State.streak);
+      });
+    }
+
+    function spawnNewOrbitTarget() {
+      // Place target at least 1.3 radians away from current indicator angle
+      const offset = 1.4 + Math.random() * 3.4;
+      g1State.targetAngle = (g1State.angle + offset * g1State.direction) % (Math.PI * 2);
+      if (g1State.targetAngle < 0) g1State.targetAngle += Math.PI * 2;
+    }
+
+    function startGame1() {
+      showScreen('game1');
+      overlayG1.classList.remove('visible');
+      resizeOrbitCanvas();
+
+      g1State.streak = 0;
+      g1State.angle = -Math.PI / 2;
+      g1State.speed = 2.4;
+      g1State.direction = 1;
+      g1State.targetArc = 0.68;
+      g1State.running = true;
+      g1State.lastTime = performance.now();
+
+      updateStreakDots();
+      spawnNewOrbitTarget();
+
+      if (g1State.rafId) cancelAnimationFrame(g1State.rafId);
+      g1State.rafId = requestAnimationFrame(loopGame1);
+    }
+
+    function normalizeAngle(a) {
+      let res = a % (Math.PI * 2);
+      if (res < 0) res += Math.PI * 2;
+      return res;
+    }
+
+    function angleDiff(a, b) {
+      let diff = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+      if (diff > Math.PI) diff = Math.PI * 2 - diff;
+      return diff;
+    }
+
+    function handleOrbitAttempt(e) {
+      if (e) e.preventDefault();
+      if (!g1State.running || currentStage !== 'game1') return;
+
+      const diff = angleDiff(g1State.angle, g1State.targetAngle);
+      // Generous half-arc plus tiny indicator radius forgiveness
+      const tolerance = (g1State.targetArc / 2) + 0.06;
+
+      if (diff <= tolerance) {
+        // Success Hit!
+        sfx.playHit(g1State.streak);
+        g1State.streak++;
+        g1State.pulse = 1;
+        updateStreakDots();
+
+        if (g1State.streak >= g1State.targetHits) {
+          g1State.running = false;
+          sfx.playLevelClear();
+          document.getElementById('g1-ov-emoji').textContent = '🔓';
+          document.getElementById('g1-ov-title').textContent = 'Orbit Unlocked!';
+          document.getElementById('g1-ov-sub').textContent = 'Laser-sharp reflexes! Ready for Stage 2?';
+          const btn = document.getElementById('g1-ov-btn');
+          btn.textContent = 'Next: Memory Matrix →';
+          btn.onclick = () => startGame2();
+          overlayG1.classList.add('visible');
+        } else {
+          // Ramp up difficulty: reverse direction, increase speed, narrow target zone
+          g1State.direction *= -1;
+          g1State.speed += 0.36;
+          g1State.targetArc = Math.max(0.36, g1State.targetArc - 0.065);
+          spawnNewOrbitTarget();
+        }
+      } else {
+        // Missed!
+        g1State.running = false;
+        sfx.playError();
+        document.getElementById('g1-ov-emoji').textContent = '💥';
+        document.getElementById('g1-ov-title').textContent = 'Missed the Zone!';
+        document.getElementById('g1-ov-sub').textContent = `You reached ${g1State.streak}/5. Each hit reverses spin and narrows the zone!`;
+        const btn = document.getElementById('g1-ov-btn');
+        btn.textContent = 'Try Again';
+        btn.onclick = () => startGame1();
+        overlayG1.classList.add('visible');
+      }
+    }
+
+    document.getElementById('orbitTapArea').addEventListener('pointerdown', handleOrbitAttempt);
+    document.getElementById('orbitActionBtn').addEventListener('pointerdown', handleOrbitAttempt);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && currentStage === 'game1' && g1State.running) {
+        e.preventDefault();
+        handleOrbitAttempt();
+      }
+    });
+
+    function loopGame1(now) {
+      if (currentStage !== 'game1') return;
+      const dt = Math.min((now - g1State.lastTime) / 1000, 0.05);
+      g1State.lastTime = now;
+
+      if (g1State.running) {
+        g1State.angle = normalizeAngle(g1State.angle + g1State.speed * g1State.direction * dt);
+      }
+      if (g1State.pulse > 0) {
+        g1State.pulse = Math.max(0, g1State.pulse - dt * 3);
+      }
+
+      drawOrbitGame();
+      g1State.rafId = requestAnimationFrame(loopGame1);
+    }
+
+    function drawOrbitGame() {
+      const size = parseFloat(orbitCanvas.style.width) || 280;
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size * 0.37;
+
+      orbitCtx.clearRect(0, 0, size, size);
+
+      // Outer subtle ring
+      orbitCtx.beginPath();
+      orbitCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      orbitCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      orbitCtx.lineWidth = 22;
+      orbitCtx.stroke();
+
+      // Target Glow Zone Arc
+      const startArc = g1State.targetAngle - g1State.targetArc / 2;
+      const endArc = g1State.targetAngle + g1State.targetArc / 2;
+
+      orbitCtx.save();
+      orbitCtx.beginPath();
+      orbitCtx.arc(cx, cy, radius, startArc, endArc);
+      orbitCtx.strokeStyle = '#00e5ff';
+      orbitCtx.lineWidth = 22;
+      orbitCtx.lineCap = 'round';
+      orbitCtx.shadowColor = '#00e5ff';
+      orbitCtx.shadowBlur = 18;
+      orbitCtx.stroke();
+      orbitCtx.restore();
+
+      // Center Core Status
+      const coreRadius = radius * 0.52 + g1State.pulse * 8;
+      const grad = orbitCtx.createRadialGradient(cx, cy, 5, cx, cy, coreRadius);
+      grad.addColorStop(0, 'rgba(0, 229, 255, 0.25)');
+      grad.addColorStop(1, 'rgba(157, 78, 221, 0.08)');
+
+      orbitCtx.beginPath();
+      orbitCtx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+      orbitCtx.fillStyle = grad;
+      orbitCtx.fill();
+      orbitCtx.lineWidth = 2;
+      orbitCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+      orbitCtx.stroke();
+
+      // Center Text (Remaining Hits)
+      orbitCtx.fillStyle = '#ffffff';
+      orbitCtx.font = '700 28px "Fredoka", sans-serif';
+      orbitCtx.textAlign = 'center';
+      orbitCtx.textBaseline = 'middle';
+      orbitCtx.fillText(`${g1State.streak} / ${g1State.targetHits}`, cx, cy - 4);
+
+      orbitCtx.fillStyle = '#94a3b8';
+      orbitCtx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+      orbitCtx.fillText(g1State.direction > 0 ? 'CLOCKWISE ↻' : 'COUNTER ↺', cx, cy + 20);
+
+      // Moving Striker Orb
+      const ix = cx + Math.cos(g1State.angle) * radius;
+      const iy = cy + Math.sin(g1State.angle) * radius;
+
+      orbitCtx.save();
+      orbitCtx.beginPath();
+      orbitCtx.arc(ix, iy, 13, 0, Math.PI * 2);
+      orbitCtx.fillStyle = '#ff3e8a';
+      orbitCtx.shadowColor = '#ff3e8a';
+      orbitCtx.shadowBlur = 16;
+      orbitCtx.fill();
+
+      orbitCtx.beginPath();
+      orbitCtx.arc(ix, iy, 5.5, 0, Math.PI * 2);
+      orbitCtx.fillStyle = '#ffffff';
+      orbitCtx.fill();
+      orbitCtx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * MINI-GAME 2: MEMORY SEQUENCE MATRIX (7-Step 3x3 Simon Challenge)
+     * ============================================================================
+     */
+    const memoryGridEl = document.getElementById('memoryGrid');
+    const memRoundLabel = document.getElementById('memRoundLabel');
+    const memStateLabel = document.getElementById('memStateLabel');
+    const overlayG2 = document.getElementById('overlay-game2');
+
+    const tilePalette = [
+      '#ff3e8a', '#00e5ff', '#ffd166',
+      '#06d6a0', '#9d4edd', '#ff9f1c',
+      '#4cc9f0', '#f72585', '#aacc00'
+    ];
+
+    const tileFrequencies = [
+      261.63, 293.66, 329.63,
+      392.00, 440.00, 523.25,
+      587.33, 659.25, 783.99
+    ];
+
+    const g2State = {
+      sequence: [],
+      playerIndex: 0,
+      maxRounds: 7,
+      isShowing: false,
+      active: false,
+      timers: []
+    };
+
+    // Build 3x3 tiles once
+    const tileEls = [];
+    for (let i = 0; i < 9; i++) {
+      const tile = document.createElement('button');
+      tile.className = 'mem-tile disabled';
+      tile.style.setProperty('--tile-color', tilePalette[i]);
+      tile.setAttribute('aria-label', `Tile ${i + 1}`);
+      tile.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleTileTap(i);
+      });
+      memoryGridEl.appendChild(tile);
+      tileEls.push(tile);
+    }
+
+    function clearG2Timers() {
+      g2State.timers.forEach(id => clearTimeout(id));
+      g2State.timers = [];
+    }
+
+    function flashTile(index, duration = 360) {
+      const el = tileEls[index];
+      el.classList.add('lit');
+      sfx.playTone(tileFrequencies[index], 'sine', duration / 1000, 0.2);
+      const t = setTimeout(() => {
+        el.classList.remove('lit');
+      }, duration);
+      g2State.timers.push(t);
+    }
+
+    function setTilesInteractable(enabled) {
+      tileEls.forEach(el => {
+        el.classList.toggle('disabled', !enabled);
+      });
+    }
+
+    function startGame2() {
+      showScreen('game2');
+      overlayG2.classList.remove('visible');
+      clearG2Timers();
+      tileEls.forEach(el => el.classList.remove('lit', 'error'));
+
+      g2State.sequence = [];
+      g2State.playerIndex = 0;
+      g2State.active = true;
+
+      nextMemoryRound();
+    }
+
+    function nextMemoryRound() {
+      g2State.playerIndex = 0;
+      g2State.isShowing = true;
+      setTilesInteractable(false);
+
+      // Avoid repeating the exact same tile 3 times in a row
+      let nextTile;
+      do {
+        nextTile = Math.floor(Math.random() * 9);
+      } while (
+        g2State.sequence.length >= 2 &&
+        g2State.sequence[g2State.sequence.length - 1] === nextTile &&
+        g2State.sequence[g2State.sequence.length - 2] === nextTile
+      );
+
+      g2State.sequence.push(nextTile);
+      const roundNum = g2State.sequence.length;
+      memRoundLabel.textContent = `Round: ${roundNum} / ${g2State.maxRounds}`;
+      memStateLabel.textContent = 'Watch Pattern...';
+      memStateLabel.style.color = '#ffd166';
+
+      // Speed increases slightly each round for challenge
+      const stepInterval = Math.max(330, 560 - roundNum * 32);
+      const litDuration = Math.max(210, 370 - roundNum * 22);
+
+      g2State.sequence.forEach((tileIdx, idx) => {
+        const t = setTimeout(() => {
+          if (!g2State.active) return;
+          flashTile(tileIdx, litDuration);
+        }, 450 + idx * stepInterval);
+        g2State.timers.push(t);
+      });
+
+      const endShowTimer = setTimeout(() => {
+        if (!g2State.active) return;
+        g2State.isShowing = false;
+        setTilesInteractable(true);
+        memStateLabel.textContent = 'Your Turn!';
+        memStateLabel.style.color = '#06d6a0';
+      }, 450 + g2State.sequence.length * stepInterval + 80);
+      g2State.timers.push(endShowTimer);
+    }
+
+    function handleTileTap(index) {
+      if (!g2State.active || g2State.isShowing || currentStage !== 'game2') return;
+
+      const expected = g2State.sequence[g2State.playerIndex];
+      if (index === expected) {
+        flashTile(index, 220);
+        g2State.playerIndex++;
+
+        if (g2State.playerIndex >= g2State.sequence.length) {
+          setTilesInteractable(false);
+          if (g2State.sequence.length >= g2State.maxRounds) {
+            // Cleared all 7 rounds!
+            g2State.active = false;
+            sfx.playLevelClear();
+            const t = setTimeout(() => {
+              document.getElementById('g2-ov-emoji').textContent = '🧠';
+              document.getElementById('g2-ov-title').textContent = 'Matrix Mastered!';
+              document.getElementById('g2-ov-sub').textContent = 'Photographic memory! You unlocked the final birthday celebration.';
+              const btn = document.getElementById('g2-ov-btn');
+              btn.textContent = 'Open Birthday Surprise →';
+              btn.onclick = () => launchFinale();
+              overlayG2.classList.add('visible');
+            }, 350);
+            g2State.timers.push(t);
+          } else {
+            memStateLabel.textContent = 'Nice! Next Round...';
+            memStateLabel.style.color = '#00e5ff';
+            const t = setTimeout(() => nextMemoryRound(), 650);
+            g2State.timers.push(t);
+          }
+        }
+      } else {
+        // Wrong tile
+        g2State.active = false;
+        setTilesInteractable(false);
+        clearG2Timers();
+        tileEls[index].classList.add('error');
+        sfx.playError();
+
+        setTimeout(() => {
+          document.getElementById('g2-ov-emoji').textContent = '⚡';
+          document.getElementById('g2-ov-title').textContent = 'Pattern Broken!';
+          document.getElementById('g2-ov-sub').textContent = `You made it to Round ${g2State.sequence.length} of 7. Stay sharp and try again!`;
+          const btn = document.getElementById('g2-ov-btn');
+          btn.textContent = 'Try Again';
+          btn.onclick = () => startGame2();
+          overlayG2.classList.add('visible');
+        }, 420);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * FINALE CELEBRATION & INTERACTIVE CONFETTI
+     * ============================================================================
+     */
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRaf = null;
+
+    function resizeConfettiCanvas() {
+      const rect = confettiCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      confettiCanvas.width = rect.width * dpr;
+      confettiCanvas.height = rect.height * dpr;
+      confCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnConfettiBurst(count = 90) {
+      const rect = confettiCanvas.getBoundingClientRect();
+      const w = rect.width || 400;
+      const h = rect.height || 500;
+      const colors = ['#ff3e8a', '#00e5ff', '#ffd166', '#06d6a0', '#9d4edd', '#ffffff'];
+
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: w * (0.2 + Math.random() * 0.6),
+          y: h * 0.38,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 11 - 3,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          shape: Math.random() > 0.35 ? 'rect' : 'circle'
+        });
+      }
+    }
+
+    function loopConfetti() {
+      if (currentStage !== 'finale') return;
+      const rect = confettiCanvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      confCtx.clearRect(0, 0, w, h);
+
+      // Gentle continuous ambient confetti rain
+      if (confettiPieces.length < 75 && Math.random() < 0.35) {
+        const colors = ['#ff3e8a', '#00e5ff', '#ffd166', '#06d6a0', '#9d4edd'];
+        confettiPieces.push({
+          x: Math.random() * w,
+          y: -15,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.8 + Math.random() * 2.5,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.15,
+          shape: Math.random() > 0.4 ? 'rect' : 'circle'
+        });
+      }
+
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14; // gravity
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+
+        confCtx.save();
+        confCtx.translate(p.x, p.y);
+        confCtx.rotate(p.rot);
+        confCtx.fillStyle = p.color;
+        if (p.shape === 'rect') {
+          confCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        } else {
+          confCtx.beginPath();
+          confCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          confCtx.fill();
+        }
+        confCtx.restore();
+
+        if (p.y > h + 30) {
+          confettiPieces.splice(i, 1);
+        }
+      }
+
+      confettiRaf = requestAnimationFrame(loopConfetti);
+    }
+
+    function launchFinale() {
+      showScreen('finale');
+      resizeConfettiCanvas();
+      confettiPieces = [];
+      document.getElementById('candleFlame').classList.remove('blown-out');
+      document.getElementById('finaleSubtext').textContent =
+        'You crushed both challenges! Wishing you an unforgettable year filled with big wins, good vibes, and endless reasons to celebrate.';
+
+      spawnConfettiBurst(120);
+      sfx.playBirthdayFanfare();
+
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      confettiRaf = requestAnimationFrame(loopConfetti);
+    }
+
+    document.getElementById('moreConfettiBtn').addEventListener('click', () => {
+      spawnConfettiBurst(95);
+      sfx.playHit(Math.floor(Math.random() * 5));
+    });
+
+    // Interactive Cake Candle Blow-Out
+    document.getElementById('cakeTrigger').addEventListener('click', () => {
+      const flame = document.getElementById('candleFlame');
+      const isOut = flame.classList.toggle('blown-out');
+      spawnConfettiBurst(80);
+      if (isOut) {
+        sfx.playLevelClear();
+        document.getElementById('finaleSubtext').textContent =
+          '✨ Wish made! May every single wish come true this year, D! (Tap the cake anytime to relight)';
+      } else {
+        sfx.playHit(2);
+      }
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      sfx.playHit(0);
+      startGame1();
+    });
+
+    // Responsive Resize Listener
+    window.addEventListener('resize', () => {
+      if (currentStage === 'game1') resizeOrbitCanvas();
+      if (currentStage === 'finale') resizeConfettiCanvas();
+    });
+  </script>
+</body>
+</html>
